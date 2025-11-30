@@ -1,0 +1,54 @@
+[
+  {
+    "ProjectRoot": "C:\\Users\\muvoz\\Desktop\\apify-linkedin",
+    "PackageName": "apify-linkedin-sandbox",
+    "Version": "1.0.0",
+    "Type": "module",
+    "Scripts": "",
+    "Entrypoints": "C:\\Users\\muvoz\\Desktop\\apify-linkedin\\src\\main.js",
+    "HasSrc": true,
+    "InputsFound": "C:\\Users\\muvoz\\Desktop\\apify-linkedin\\apify\\INPUT_SCHEMA.json; C:\\Users\\muvoz\\Desktop\\apify-linkedin\\apify_storage\\key_value_stores\\default\\INPUT.json; C:\\Users\\muvoz\\Desktop\\apify-linkedin\\input\\master.xlsx; C:\\Users\\muvoz\\Desktop\\apify-linkedin\\input\\queries.csv; C:\\Users\\muvoz\\Desktop\\apify-linkedin\\storage\\key_value_stores\\default\\INPUT.json",
+    "OutputsDir": "C:\\Users\\muvoz\\Desktop\\apify-linkedin\\output",
+    "LatestOutputs": "linkedin_posts.jsonl; res_normalized.xlsx; res_thematic_dedup.xlsx; res_20251018_000953.csv; res_20251018_000953.jsonl; res_20251017_235333.jsonl; res_20251017_235333.csv; res_20251017_235203.jsonl; res_20251017_235203.csv; res_latest_for_sheets_dedup.xlsx",
+    "LastModified": null
+  },
+  {
+    "ProjectRoot": "C:\\Users\\muvoz\\Desktop\\apify-linkedin_backup_20251017_231807",
+    "PackageName": "apify-linkedin-sandbox",
+    "Version": "1.0.0",
+    "Type": "module",
+    "Scripts": "",
+    "Entrypoints": "C:\\Users\\muvoz\\Desktop\\apify-linkedin_backup_20251017_231807\\src\\main.js",
+    "HasSrc": true,
+    "InputsFound": "C:\\Users\\muvoz\\Desktop\\apify-linkedin_backup_20251017_231807\\apify_storage\\key_value_stores\\default\\INPUT.json; C:\\Users\\muvoz\\Desktop\\apify-linkedin_backup_20251017_231807\\storage\\key_value_stores\\default\\INPUT.json; C:\\Users\\muvoz\\Desktop\\apify-linkedin_backup_20251017_231807\\input_step2.backup.json; C:\\Users\\muvoz\\Desktop\\apify-linkedin_backup_20251017_231807\\input_step2.before-keywords.json; C:\\Users\\muvoz\\Desktop\\apify-linkedin_backup_20251017_231807\\input_step2.json",
+    "OutputsDir": "C:\\Users\\muvoz\\Desktop\\apify-linkedin_backup_20251017_231807\\output",
+    "LatestOutputs": "res_latest_for_sheets.csv; res_scan_20251017_225748.csv; res_scan_20251017_225748.jsonl; allinone_20251017_225747.log; allinone_20251017_225745.log; allinone_20251017_225744.log; res_scan_20251017_225539.csv; res_scan_20251017_225539.jsonl; allinone_20251017_225538.log; res_scan_20251017_224945.csv",
+    "LastModified": null
+  },
+  {
+    "ProjectRoot": "C:\\Users\\muvoz\\Desktop\\apify-linkedin__backups\\restore_test_20251018-231620\\apify-linkedin",
+    "PackageName": "apify-linkedin-sandbox",
+    "Version": "1.0.0",
+    "Type": "module",
+    "Scripts": "",
+    "Entrypoints": "C:\\Users\\muvoz\\Desktop\\apify-linkedin__backups\\restore_test_20251018-231620\\apify-linkedin\\src\\main.js",
+    "HasSrc": true,
+    "InputsFound": "C:\\Users\\muvoz\\Desktop\\apify-linkedin__backups\\restore_test_20251018-231620\\apify-linkedin\\apify\\INPUT_SCHEMA.json; C:\\Users\\muvoz\\Desktop\\apify-linkedin__backups\\restore_test_20251018-231620\\apify-linkedin\\apify_storage\\key_value_stores\\default\\INPUT.json; C:\\Users\\muvoz\\Desktop\\apify-linkedin__backups\\restore_test_20251018-231620\\apify-linkedin\\input\\master.xlsx; C:\\Users\\muvoz\\Desktop\\apify-linkedin__backups\\restore_test_20251018-231620\\apify-linkedin\\input\\queries.csv; C:\\Users\\muvoz\\Desktop\\apify-linkedin__backups\\restore_test_20251018-231620\\apify-linkedin\\storage\\key_value_stores\\default\\INPUT.json",
+    "OutputsDir": "C:\\Users\\muvoz\\Desktop\\apify-linkedin__backups\\restore_test_20251018-231620\\apify-linkedin\\output",
+    "LatestOutputs": "res_normalized.xlsx; res_thematic_dedup.xlsx; res_20251018_000953.csv; res_20251018_000953.jsonl; res_20251017_235333.jsonl; res_20251017_235333.csv; res_20251017_235203.csv; res_20251017_235203.jsonl; res_latest_for_sheets_dedup.xlsx; res_latest_for_sheets_dedup.csv",
+    "LastModified": null
+  },
+  {
+    "ProjectRoot": "C:\\Users\\muvoz\\Desktop\\apify-linkedin",
+    "PackageName": "apify-linkedin-sandbox",
+    "Version": "1.0.0",
+    "Type": "module",
+    "Scripts": "",
+    "Entrypoints": "C:\\Users\\muvoz\\Desktop\\apify-linkedin\\src\\main.js",
+    "HasSrc": true,
+    "InputsFound": "C:\\Users\\muvoz\\Desktop\\apify-linkedin\\apify\\INPUT_SCHEMA.json; C:\\Users\\muvoz\\Desktop\\apify-linkedin\\apify_storage\\key_value_stores\\default\\INPUT.json; C:\\Users\\muvoz\\Desktop\\apify-linkedin\\input\\master.xlsx; C:\\Users\\muvoz\\Desktop\\apify-linkedin\\input\\queries.csv; C:\\Users\\muvoz\\Desktop\\apify-linkedin\\storage\\key_value_stores\\default\\INPUT.json",
+    "OutputsDir": "C:\\Users\\muvoz\\Desktop\\apify-linkedin\\output",
+    "LatestOutputs": "linkedin_posts.jsonl; res_normalized.xlsx; res_thematic_dedup.xlsx; res_20251018_000953.csv; res_20251018_000953.jsonl; res_20251017_235333.jsonl; res_20251017_235333.csv; res_20251017_235203.jsonl; res_20251017_235203.csv; res_latest_for_sheets_dedup.xlsx",
+    "LastModified": null
+  }
+]

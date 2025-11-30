@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "topics": [
+    { "id": "allampapir", "labels": ["állampapír","PMÁP","BMÁP","DKJ","Prémium Magyar Állampapír","Diszkont Kincstárjegy"], "intent": ["melyiket vegyem","hozam","kamat","lejárat"] },
+    { "id": "tbsz", "labels": ["TBSZ","tartós befektetési számla"], "intent": ["nyitás","adóelőny","költségek","kamatadó"] },
+    { "id": "nyugdij", "labels": ["nyugdíj","nyugdíjmegtakarítás","ÖNYP","NYESZ"], "intent": ["adójóváírás","hosszú táv","kockázat"] },
+    { "id": "adozas", "labels": ["adó","SZJA","adóoptimalizálás","kamatadó","szocho"], "intent": ["határidő","kedvezmény","bevallás"] },
+    { "id": "etf_portfolio", "labels": ["ETF","indexkövető","diverzifikáció","portfólió"], "intent": ["költség","TER","rebalansz"] },
+    { "id": "esg", "labels": ["ESG","fenntartható befektetés"], "intent": ["kockázat","hozam","policy"] },
+    { "id": "forint_inflacio", "labels": ["forint","infláció","MNB","kamat"], "intent": ["kilátások","hozamkörnyezet"] },
+    { "id": "penzugyi_edukacio", "labels": ["pénzügyi edukáció","pénzügyi tudatosság"], "intent": ["alapok","tippek","hibák"] }
+  ],
+  "language_rules": {
+    "hu": { "boost": 0.5, "negatives": ["garantált","csodamódszer","meggazdagszol"] },
+    "en": { "boost": 0.0 }
+  }
+}

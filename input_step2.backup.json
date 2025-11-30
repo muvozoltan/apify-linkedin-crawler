@@ -1,0 +1,6 @@
+{
+  "keywords": ["PMÁP","állampapír","MNB","infláció","alapkamat","TBSZ","BÉT","deviza","forint"],
+  "searchEngines": ["google_udm14", "ddg_lite"],
+  "maxSerpPages": 2,
+  "sanityMode": true
+}

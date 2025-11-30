@@ -1,0 +1,28 @@
+{
+  "default": ["brave"],
+  "engines": {
+    "brave": {
+      "enabled": true,
+      "weight": 1.0,
+      "endpoint": "https://search.brave.com/search?q=",
+      "notes": "Stabil, publikus, nincs CAPTCHA"
+    },
+    "bing": {
+      "enabled": true,
+      "weight": 0.8,
+      "notes": "Nemzetközi, jó HU paraméterezés"
+    },
+    "ddg": {
+      "enabled": false,
+      "weight": 0.6,
+      "notes": "Diverzitásra, ha kevés találat van"
+    },
+    "serper": {
+      "enabled": true,
+      "weight": 1.2,
+      "api_key": "YOUR_SERPER_API_KEY",
+      "endpoint": "https://google.serper.dev/search?q=",
+      "notes": "Google-szintű minőség, gyors frissítéssel"
+    }
+  }
+}

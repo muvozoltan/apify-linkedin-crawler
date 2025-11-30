@@ -1,0 +1,8 @@
+{
+  "version": "1.0",
+  "weights": [
+    { "months": [3,4,5], "topics": ["adozas","tbsz"], "weight": 1.2, "note": "adózás, TBSZ-nyitás" },
+    { "months": [9,10,11], "topics": ["nyugdij","megtakaritas","penzugyi_edukacio"], "weight": 1.15, "note": "év végi tervezés" },
+    { "months": [12], "topics": ["adozas","portfolio_review"], "weight": 1.1, "note": "évzárás" }
+  ]
+}

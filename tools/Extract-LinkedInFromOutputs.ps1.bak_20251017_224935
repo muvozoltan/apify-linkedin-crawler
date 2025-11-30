@@ -1,0 +1,76 @@
+param(
+  [string]$OutputDir = ".\output",
+  [int]$SinceMinutes = 120,
+  [string]$QueryTag = "<scan>"
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+if (-not (Test-Path $OutputDir)) { New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null }
+
+$cutoff = (Get-Date).AddMinutes(-1 * $SinceMinutes)
+
+# Friss fájlok: .log, .html, .json
+$files = Get-ChildItem -Path $OutputDir -Recurse -File -ErrorAction SilentlyContinue |
+         Where-Object { $_.LastWriteTime -gt $cutoff -and $_.Extension -in ".log",".html",".json" } |
+         Sort-Object LastWriteTime -Descending
+
+if (-not $files) {
+  Write-Host ("No recent files (log/html/json) in last {0} minutes." -f $SinceMinutes)
+  exit 0
+}
+
+# URL kereső regex – laza, bármely LinkedIn aloldalra
+$rxUrl = '(?i)https?://[^ \t\r\n"'\''\)\]]*linkedin\.com[^ \t\r\n"'\''\)\]]*'
+# Végéről lecsípjük a lezáró írásjeleket
+$rxTrim = '[\.,;:\)\]"\']+$'
+
+$rows = @()
+
+foreach ($f in $files) {
+  $text = Get-Content -Path $f.FullName -Raw -ErrorAction SilentlyContinue
+  if (-not $text) { continue }
+
+  $matches = [System.Text.RegularExpressions.Regex]::Matches($text, $rxUrl)
+  if ($matches.Count -eq 0) { continue }
+
+  foreach ($m in $matches) {
+    $u = $m.Value
+    # tisztítás: záró írásjelek levágása
+    $clean = ([regex]::Replace($u, $rxTrim, ""))
+    $rows += [PSCustomObject]@{
+      query          = $QueryTag
+      engine         = $null
+      title          = $null
+      url            = $clean
+      rawUrl         = $clean
+      timestamp      = (Get-Date -Format "o")
+      sourceHtmlPath = $f.FullName
+    }
+  }
+}
+
+if ($rows.Count -gt 0) {
+  # duplikátumok kiszűrése URL szerint
+  $rows = $rows | Sort-Object url -Unique
+
+  $tsOut   = Get-Date -Format "yyyyMMdd_HHmmss"
+  $outJson = Join-Path $OutputDir ("res_scan_{0}.jsonl" -f $tsOut)
+  $outCsv  = Join-Path $OutputDir ("res_scan_{0}.csv"  -f $tsOut)
+  $outSheet= Join-Path $OutputDir "res_latest_for_sheets.csv"
+
+  # JSONL
+  $rows | ForEach-Object { $_ | ConvertTo-Json -Compress -Depth 6 } | Set-Content -Path $outJson -Encoding UTF8
+  # Teljes CSV
+  $rows | Export-Csv -Path $outCsv -NoTypeInformation -Encoding UTF8
+  # Sheets-minimál
+  $rows | Select-Object url, title, query, timestamp | Export-Csv -Path $outSheet -NoTypeInformation -Encoding UTF8
+
+  Write-Host ("WROTE: {0}" -f $outJson)
+  Write-Host ("WROTE: {0}" -f $outCsv)
+  Write-Host ("WROTE: {0}" -f $outSheet)
+} else {
+  Write-Host "No LinkedIn URLs found across recent outputs."
+}
+

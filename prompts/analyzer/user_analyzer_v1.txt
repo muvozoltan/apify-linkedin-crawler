@@ -1,0 +1,14 @@
+Bemenet:
+title: "{{TITLE}}"
+summary: "{{SUMMARY}}"
+context: "LinkedIn, pénzügy/ESG/befektetés tematikájú feed; légy tömör és szakmai."
+nyelv: "magyar"
+
+Kimenet (SZIGORÚAN csak valid JSON, magyarázat nélkül) a következő sémában:
+{
+  "summary_ai": "2-3 mondatos, lényegre törő összegzés magyarul (max ~350 karakter)",
+  "topics": ["max 3 kulcstéma, egy-két szavas címkék"],
+  "tone": "professional|inspirational|provocative közül egy"
+}
+
+

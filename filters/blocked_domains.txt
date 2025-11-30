@@ -1,0 +1,4 @@
+bit.ly
+tinyurl.com
+linktr.ee
+t.co

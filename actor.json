@@ -1,0 +1,8 @@
+{
+  "actorSpecification": 1,
+  "name": "linkedin-post-scraper",
+  "version": "0.1.0",
+  "buildTag": "latest",
+  "environmentVariables": {},
+  "startCommand": "node src/main.js"
+}

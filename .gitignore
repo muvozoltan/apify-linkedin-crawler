@@ -1,0 +1,22 @@
+node_modules/
+apify_storage/
+storage/
+input/
+output/
+secrets/
+logs/
+.actor/
+_tmp/
+cache/
+backup_*/
+N8N Workflow mentése/
+*.bak
+*.log
+*.err.txt
+*.out.txt
+*.docx
+*jegyzet.txt
+Telegram Token.txt
+~*
+True
+run_safe.cmd

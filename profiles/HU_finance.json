@@ -1,0 +1,172 @@
+{
+  "profile": "HU_finance",
+  "locale": "hu-HU",
+  "timezone": "Europe/Budapest",
+  "engine_profile": "profiles/HU_finance.engine.json",
+  "recency_days": 90,
+  "throttle_rpm": 3,
+  "max_requests": 200,
+  "light_check_topN": 25,
+  "search_templates": [
+    "site:www.linkedin.com/feed/update {KW}",
+    "site:www.linkedin.com/posts {KW}",
+    "site:www.linkedin.com/activity {KW}",
+    "site:www.linkedin.com/in {KW} \"recent activity\" \"posts\"",
+    "site:www.linkedin.com/company {KW} \"posts\""
+  ],
+  "allowed_url_patterns": [
+    "https?://(www\\.)?linkedin\\.com/(feed/update|posts)/.*",
+    "https?://(www\\.)?linkedin\\.com/activity/.*",
+    "https?://(www\\.)?linkedin\\.com/in/[^/]+/recent-activity/posts.*",
+    "https?://(www\\.)?linkedin\\.com/company/[^/]+/posts.*"
+  ],
+  "filters": {
+    "negatives": [
+      "filters/negatives.txt",
+      "filters/negatives_local.txt"
+    ],
+    "trusted_domains_file": "filters/trusted_domains.txt",
+    "blocked_domains_file": "filters/blocked_domains.txt"
+  },
+  "keywords": [
+    "PMÁP",
+    "BMÁP",
+    "DKJ",
+    "állampapír",
+    "TBSZ",
+    "megtakarítás",
+    "nyugdíj",
+    "adóoptimalizálás",
+    "portfólió",
+    "ETF",
+    "MÁK",
+    "hozam",
+    "kamat",
+    "bizalmi vagyonkezelés",
+    "ESG",
+    "infláció",
+    "forint",
+    "pénzügyi edukáció",
+    "piaci elemzés"
+  ],
+  "taxonomy_file": "profiles/taxonomy.json",
+  "campaign_calendar_file": "calendar/campaign_calendar.json",
+  "state": {
+    "seen_urls_file": "state/seen_urls.jsonl",
+    "serp_cache_file": "cache/serp_requests.jsonl"
+  },
+  "feedback": {
+    "good_urls_file": "feedback/good_urls.jsonl",
+    "bad_urls_file": "feedback/bad_urls.jsonl",
+    "adaptation_log_file": "learn/adaptation_log.json"
+  },
+  "export": {
+    "jsonl": "output/linkedin_posts.jsonl",
+    "csv": "output/linkedin_posts.csv",
+    "required_fields": [
+      "url",
+      "canonical_url",
+      "ts",
+      "profile",
+      "relevance_score",
+      "virality_score",
+      "total_score",
+      "threshold_used",
+      "confidence_level",
+      "review_flag",
+      "reason",
+      "curation_note"
+    ],
+    "recommended_fields": [
+      "persona_fit",
+      "intent_signal",
+      "topic",
+      "lang_profile",
+      "entity_type",
+      "entity_id",
+      "virality_confidence",
+      "ER_heur"
+    ]
+  },
+  "scoring": {
+    "weights": {
+      "relevance": 0.55,
+      "virality": 0.3,
+      "extras": 0.15
+    },
+    "relevance_hints": {
+      "feed_update_bonus": 2.0,
+      "activity_bonus": 1.5,
+      "posts_bonus": 1.0,
+      "keyword_bonus": 1.0,
+      "lang_bonus": 0.5,
+      "recency_bonus": 1.0,
+      "pulse_penalty": -2.0
+    },
+    "virality": {
+      "formula": "log(1 + 0.5*likes + 1.0*comments + 0.75*reposts)",
+      "er_heur": "(likes + 2*comments + 1.5*reposts) / max(1000, followers_guess)",
+      "top_quartile_bonus": 0.3
+    },
+    "guardrails": {
+      "hype_penalty_min": -0.5,
+      "hype_terms": [
+        "100%",
+        "garantált",
+        "titok",
+        "hack",
+        "meggazdagszol",
+        "biztos nyereség"
+      ]
+    },
+    "thresholds": {
+      "base": 3.0,
+      "min": 2.5,
+      "max": 3.5,
+      "weak_recency_bump": 0.2
+    },
+    "diversity": {
+      "max_per_author": 3,
+      "min_topics_top20": 3
+    }
+  },
+  "light_extractor": "src/extractors/light.cjs",
+  "serp": {
+    "brave": {
+      "baseUrl": "https://search.brave.com/search",
+      "backoffMs": 5000,
+      "throttleMs": 7000,
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Crawler2.0"
+      },
+      "qParam": "q",
+      "maxRetries": 2
+    },
+    "serpapi": {
+      "backoffMs": 3000,
+      "apiKey": "",
+      "maxRetries": 3,
+      "engine": "google",
+      "throttleMs": 2000,
+      "baseUrl": "https://serpapi.com/search.json",
+      "qParam": "q",
+      "num": 20
+    },
+    "duckduckgo": {
+      "baseUrl": "https://html.duckduckgo.com/html",
+      "backoffMs": 4000,
+      "throttleMs": 5000,
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Crawler2.0"
+      },
+      "qParam": "q",
+      "maxRetries": 2
+    },
+    "engines": [
+      "duckduckgo"
+    ],
+    "testQueries": [
+      "site:linkedin.com/feed/update pénzügy"
+    ]
+  }
+}

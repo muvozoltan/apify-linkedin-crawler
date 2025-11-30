@@ -1,0 +1,113 @@
+// src/pipeline/topN_light_score.cjs
+// Bemenet: JSONL kandidátusok (legalább "url" mező).
+// Művelet: Top-N URL (profile.light_check_topN) -> light extractor (.cjs) -> alap pontozás -> JSONL ki.
+// Használat:
+//   node .\src\pipeline\topN_light_score.cjs --infile ".\output\candidates_sample.jsonl" --profile ".\profiles\HU_finance.json" --outfile ".\output\light_scored_sample.jsonl"
+
+const fs = require("fs");
+const { spawnSync } = require("child_process");
+const path = require("path");
+const { computeScores } = require("../scoring/relevance.cjs");
+
+function parseArgs(argv) {
+  const out = { infile: null, profile: null, outfile: null, limit: null };
+  for (let i = 2; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--infile"  && i+1 < argv.length) { out.infile  = argv[++i]; continue; }
+    if (a === "--profile" && i+1 < argv.length) { out.profile = argv[++i]; continue; }
+    if (a === "--outfile" && i+1 < argv.length) { out.outfile = argv[++i]; continue; }
+    if (a === "--limit"   && i+1 < argv.length) { out.limit   = parseInt(argv[++i],10); continue; }
+  }
+  return out;
+}
+
+function readJsonl(file) {
+  const lines = fs.readFileSync(file, "utf8").split(/\r?\n/).filter(Boolean);
+  return lines.map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+}
+
+function writeJsonl(file, arr) {
+  const lines = arr.map(o => JSON.stringify(o));
+  fs.writeFileSync(file, lines.join("\n"), "utf8");
+}
+
+function loadProfile(profilePath) {
+  const p = JSON.parse(fs.readFileSync(profilePath, "utf8"));
+  // taxonomy
+  let taxonomy = {};
+  try {
+    if (p.taxonomy_file && fs.existsSync(p.taxonomy_file)) {
+      taxonomy = JSON.parse(fs.readFileSync(p.taxonomy_file, "utf8"));
+    } else if (p.taxonomy_file && fs.existsSync(path.join(path.dirname(profilePath), "..", p.taxonomy_file))) {
+      taxonomy = JSON.parse(fs.readFileSync(path.join(path.dirname(profilePath), "..", p.taxonomy_file), "utf8"));
+    }
+  } catch {}
+  return { profile: p, taxonomy };
+}
+
+function runLight(url, extractorPath) {
+  const nodeExe = process.execPath; // aktuális Node
+  const args = [extractorPath, "--url", url];
+  const r = spawnSync(nodeExe, args, { encoding: "utf8", maxBuffer: 5 * 1024 * 1024 });
+  const out = r.stdout || r.stderr || "";
+  let o;
+  try { o = JSON.parse(out); } catch { o = { url, http_status: 0, network_error: "non-json output", title: "", description: "", first_paragraph: "", text_len: 0 }; }
+  return o;
+}
+
+function main() {
+  const args = parseArgs(process.argv);
+  if (!args.infile || !args.profile || !args.outfile) {
+    console.log(JSON.stringify({ error: "usage: --infile <jsonl> --profile <json> --outfile <jsonl> [--limit N]" }, null, 2));
+    process.exit(0);
+    return;
+  }
+
+  const { profile, taxonomy } = loadProfile(args.profile);
+  const extractor = profile.light_extractor || "src/extractors/light.cjs";
+  const N = args.limit || profile.light_check_topN || 25;
+
+  const candidates = readJsonl(args.infile).filter(x => x && x.url);
+  const topN = candidates.slice(0, N);
+
+  const results = [];
+  for (const c of topN) {
+    const li = runLight(c.url, extractor);
+    const sc = computeScores(li, profile, taxonomy);
+    results.push({
+      url: c.url,
+      canonical_url: c.canonical_url || c.url,
+      ts: new Date().toISOString(),
+      profile: profile.profile || "unknown",
+      title: li.title || "",
+      description: li.description || "",
+      lang_hint: li.lang_hint || "",
+      http_status: li.http_status || 0,
+      text_len: li.text_len || 0,
+      hype_detected: !!li.hype_detected,
+      recency_hint: li.recency_hint || "unknown",
+      relevance_score: sc.relevance_score,
+      virality_score: sc.virality_score,
+      extras_score: sc.extras_score,
+      total_score: sc.total_score,
+      threshold_used: sc.threshold_used,
+      review_flag: sc.review_flag,
+      reason: "auto: light+profile scoring",
+      curation_note: "",
+      persona_fit: null,
+      intent_signal: null,
+      topic: null,
+      lang_profile: profile.locale || "",
+      entity_type: null,
+      entity_id: null,
+      virality_confidence: null,
+      ER_heur: null
+    });
+  }
+
+  writeJsonl(args.outfile, results);
+  console.log(JSON.stringify({ ok: true, in: args.infile, out: args.outfile, count_in: candidates.length, count_out: results.length }, null, 2));
+  process.exit(0);
+}
+
+if (require.main === module) { main(); }

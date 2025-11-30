@@ -1,0 +1,85 @@
+param(
+  [string]$OutputDir = ".\output",
+  [int]$SinceMinutes = 60,
+  [string]$QueryTag = "<from_log>"
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+if (-not (Test-Path $OutputDir)) { New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null }
+
+$cutoff = (Get-Date).AddMinutes(-1 * $SinceMinutes)
+$logs = Get-ChildItem $OutputDir -Filter "allinone_*.log" -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.LastWriteTime -gt $cutoff } |
+        Sort-Object LastWriteTime -Descending
+
+if (-not $logs) {
+  Write-Host "No allinone_*.log in last $SinceMinutes minutes. Nothing to extract."
+  exit 0
+}
+
+# Regex: LinkedIn URL + opcionális cím minták (ha a log írja)
+$rxUrl = 'https?://[^\s"''\)\]]*linkedin\.com/[^\s"''\)\]]*'
+$rxTitleLine = 'title\s*[:=]\s*(.+)$'
+
+$rows = @()
+foreach ($log in $logs) {
+  $content = Get-Content $log.FullName -ErrorAction SilentlyContinue
+  if (-not $content) { continue }
+
+  # próbálunk címeket is kihúzni sor-kapcsolással
+  for ($i = 0; $i -lt $content.Count; $i++) {
+    $line = $content[$i]
+
+    $urls = ($line -split '\s+') -match $rxUrl
+    if (-not $urls) { continue }
+
+    # címkeresés: ugyanebben a sorban vagy a következő 2 sorban
+    $title = $null
+    if ($line -match $rxTitleLine) {
+      $title = $Matches[1].Trim()
+    } elseif (($i+1) -lt $content.Count -and $content[$i+1] -match $rxTitleLine) {
+      $title = $Matches[1].Trim()
+    } elseif (($i+2) -lt $content.Count -and $content[$i+2] -match $rxTitleLine) {
+      $title = $Matches[1].Trim()
+    }
+
+    foreach ($u in $urls) {
+      $clean = $u.TrimEnd('.', ',', ';', ':', ')', ']', '"', ''' )
+      $rows += [PSCustomObject]@{
+        query          = $QueryTag
+        engine         = $null
+        title          = $title
+        url            = $clean
+        rawUrl         = $clean
+        timestamp      = (Get-Date).ToString('o')
+        sourceHtmlPath = $log.FullName
+      }
+    }
+  }
+}
+
+# egyedisítés URL alapján
+if ($rows.Count -gt 0) {
+  $rows = $rows | Sort-Object url -Unique
+}
+
+$ts = Get-Date -Format 'yyyyMMdd_HHmmss'
+$outJson = Join-Path $OutputDir "res_fromlog_$ts.jsonl"
+$outCsv  = Join-Path $OutputDir "res_fromlog_$ts.csv"
+$outSheet = Join-Path $OutputDir "res_latest_for_sheets.csv"  # Google Sheets-hez
+
+if ($rows.Count -gt 0) {
+  # JSONL
+  $rows | ForEach-Object { $_ | ConvertTo-Json -Compress -Depth 6 } | Set-Content -Path $outJson -Encoding UTF8
+  # CSV (teljes séma)
+  $rows | Export-Csv -Path $outCsv -NoTypeInformation -Encoding UTF8
+  # Sheets-barát minimál CSV
+  $rows | Select-Object url, title, query, timestamp | Export-Csv -Path $outSheet -NoTypeInformation -Encoding UTF8
+  Write-Host "WROTE: $outJson"
+  Write-Host "WROTE: $outCsv"
+  Write-Host "WROTE: $outSheet"
+} else {
+  Write-Host "No LinkedIn URLs found in logs (last $SinceMinutes minutes)."
+}

@@ -1,0 +1,19 @@
+{
+  "engine": "serpapi",
+  "engine_config": {
+    "provider": "google",
+    "api_key": "ENV:SERPAPI_KEY",
+    "hl": "hu",
+    "num": 10
+  },
+  "throttle": { "concurrency": 1, "delay_ms": 2500 },
+  "queries": [
+    "site:linkedin.com/posts pénzügy OR befektetés OR nyugdíj",
+    "site:linkedin.com/feed/update pénzügy OR befektetés OR vállalat",
+    "site:linkedin.com/posts \"Ft\" OR \"forint\"",
+    "site:linkedin.com/posts ESG OR fenntarthatóság"
+  ],
+  "url_allowlist_regex": "(^https:\\/\\/www\\.linkedin\\.com\\/(posts|feed\\/update).*)",
+  "url_blocklist_regex": "(\\/company\\/|\\/in\\/|linkedin\\.com\\/pulse|learning\\.linkedin\\.com)",
+  "max_results_per_query": 10
+}

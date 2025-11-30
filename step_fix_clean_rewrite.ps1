@@ -1,0 +1,111 @@
+<# step_fix_clean_rewrite.ps1 — tiszta újraírás + smoke #>
+[CmdletBinding()]param([string]$Query="site:linkedin.com PMÁP")
+Set-StrictMode -Version Latest; $ErrorActionPreference='Stop'; $base=Get-Location
+
+function Backup($p){ if(Test-Path $p){ Copy-Item $p "$p.$(Get-Date -Format 'yyyyMMdd_HHmmss').bak" -Force; "🪪 Backup: $p" } }
+
+$common = @'
+Add-Type -AssemblyName System.Web | Out-Null
+function Url-Decode([string]$u){ if([string]::IsNullOrWhiteSpace($u)){return $u}; $d=[System.Web.HttpUtility]::HtmlDecode($u); [System.Web.HttpUtility]::UrlDecode($d) }
+function Canonicalize-LinkedIn([string]$u){ if([string]::IsNullOrWhiteSpace($u)){return $null}; try{$uri=[Uri]$u}catch{return $u}; $qb=[System.Web.HttpUtility]::ParseQueryString($uri.Query); 'utm_source','utm_medium','utm_campaign','utm_term','utm_content','trk','originalSubdomain','refId','trackingId','sid','gi','li'|%{if($qb[$_]){$qb.Remove($_)}}; $ub=[System.UriBuilder]$uri; $ub.Query=($qb.Count -gt 0)?$qb.ToString():''; $ub.Uri.AbsoluteUri }
+function Is-LinkedIn([string]$u){ if([string]::IsNullOrWhiteSpace($u)){return $false}; [System.Text.RegularExpressions.Regex]::IsMatch($u,'(?i)^(?:https?:\/\/)?(?:[a-z0-9-]+\.)*linkedin\.com(?:%2[fF]|/).+') }
+function Unwrap-Ddg([string]$u,[Uri]$Base){
+  if([string]::IsNullOrWhiteSpace($u)){return $null}
+  if($u.StartsWith('//')){$u='https:'+$u}
+  if($u -match '^/l/\?'){ try{ $b=[System.UriBuilder]::new($Base.Scheme,$Base.Host); $b.Path='/l/'; $b.Query=$u.Split('?')[1]; $qs=[System.Web.HttpUtility]::ParseQueryString($b.Uri.Query); $t=$qs['uddg']; if($t){ return Url-Decode $t } }catch{} }
+  try{ $uri=[Uri]$u; if($uri.Host -match '(?:^|\.)duckduckgo\.com$' -and $uri.AbsolutePath -eq '/l/'){ $qs=[System.Web.HttpUtility]::ParseQueryString($uri.Query); $t=$qs['uddg']; if($t){ return Url-Decode $t } } }catch{}
+  try{ $abs=if($Base){[Uri]::new($Base,$u)}else{[Uri]$u}; Url-Decode $abs.AbsoluteUri }catch{ Url-Decode $u }
+}
+function Normalize-Url([string]$u,[Uri]$Base){ Unwrap-Ddg -u $u -Base $Base }
+function Parse-Links-FromHtml([string]$html,[Uri]$base){ $rx=[System.Text.RegularExpressions.Regex]::new('<a\s+[^>]*href\s*=\s*"([^"]+)"',[System.Text.RegularExpressions.RegexOptions]::IgnoreCase); $m=$rx.Matches($html); foreach($x in $m){ Normalize-Url $x.Groups[1].Value $base } }
+'@
+
+$all = @'
+[CmdletBinding()]
+param(
+  [string]$Query,
+  [string]$QueryFile,
+  [ValidateSet(''ddg-lite'',''serper'')][string[]]$Engines=@(''ddg-lite''),
+  [string]$UserAgent=''Mozilla/5.0 (Windows NT 10.0; Win64; x64) PowerShell-LinkedIn-SERP/2.3'',
+  [string]$Out='',
+  [string]$Csv='',
+  [string]$Webhook='',
+  [string]$OutputDir=''./output'',
+  [int]$Retry=2,
+  [int]$DelayMs=500,
+  [switch]$VerboseLog,
+  [switch]$SmokeTest
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference=''Stop''
+if(!(Test-Path $OutputDir)){ New-Item -ItemType Directory -Path $OutputDir|Out-Null }
+$ts=Get-Date -Format ''yyyyMMdd_HHmmss''
+$log=Join-Path $OutputDir ("allinone_"+$ts+".log")
+$probe=Join-Path $OutputDir ("probe_"+$ts); New-Item -ItemType Directory -Path $probe|Out-Null
+function Log($m,$l=''INFO''){ $line="[$(Get-Date -Format o)] [$l] $m"; Add-Content -LiteralPath $log -Value $line -Encoding UTF8; if($VerboseLog){Write-Host $line} }
+
+'@ + $common + @'
+
+function Ensure-Dir([string]$p){ $d=Split-Path -Parent $p; if($d -and -not (Test-Path $d)){ New-Item -ItemType Directory -Path $d|Out-Null } }
+function Http-Get([string]$url,[hashtable]$hdr,[int]$retry=0){ for($i=0;$i -le $retry;$i++){ try{ return Invoke-WebRequest -Uri $url -Headers $hdr -MaximumRedirection 5 -TimeoutSec 30 }catch{ if($i -lt $retry){ Start-Sleep -Milliseconds ([Math]::Min(5000,($i+1)*800)) } else { throw } } } }
+function Fetch-DDGLite([string]$q){ $enc=[System.Web.HttpUtility]::UrlEncode($q); $urls=@("https://lite.duckduckgo.com/lite/?q=$enc","https://html.duckduckgo.com/html/?q=$enc"); foreach($u in $urls){ Log "GET $u" ''DBG''; try{$r=Http-Get $u @{''User-Agent''=$UserAgent} $Retry; if($r.StatusCode -ge 200 -and $r.StatusCode -lt 300){ return [pscustomobject]@{Source=$u; Base=[Uri]$u; Html=$r.Content} }}catch{ Log "DDG hiba: $($_.Exception.Message)" ''WARN'' } }; throw "DDG Lite/HTML nem elérhető." }
+function Fetch-Serper([string]$q){ $key=$env:SERPER_API_KEY; if(-not $key){ throw "SERPER_API_KEY nincs beállítva." }; $body=@{q=$q;location=''Hungary'';num=10}|ConvertTo-Json -Depth 3; $r=Invoke-RestMethod -Method Post -Uri ''https://google.serper.dev/search'' -Headers @{''X-API-KEY''=$key;''Content-Type''=''application/json'';''User-Agent''=$UserAgent} -Body $body; $links=@(); if($r.organic){$links+=($r.organic|%{$_.link})}; if($r.news){$links+=($r.news|%{$_.link})}; if($r.top_stories){$links+=($r.top_stories|%{$_.link})}; [pscustomobject]@{Json=$r;Links=$links} }
+function Save-Probe([string]$engine,[string]$q,[string]$content){ $safe=($q -replace ''[^\p{L}0-9_-]+'',''_'').Trim(''_''); $name="$engine`_$safe`_$(Get-Date -Format ''yyyyMMdd_HHmmss'')"; $ext=($engine -eq ''serper'')?''json'':''html''; $p=Join-Path $probe ("probe_$name."+$ext); Set-Content -LiteralPath $p -Value $content -Encoding UTF8; Log "Probe mentve: $p" ''DBG'' }
+function Emit-Result([string]$engine,[string]$q,[string]$url){ $obj=[ordered]@{engine=$engine;query=$q;url=$url;ts=(Get-Date).ToString(''o'')}; if(-not $SmokeTest){ $url } | Out-Null; if($Out){ Ensure-Dir $Out; ($obj|ConvertTo-Json -Compress)|Add-Content -LiteralPath $Out -Encoding UTF8 }; if($Csv){ Ensure-Dir $Csv; [pscustomobject]$obj|Export-Csv -Path $Csv -Append:(Test-Path $Csv) -NoTypeInformation -Encoding UTF8 }; if($Webhook){ try{ Invoke-RestMethod -Method Post -Uri $Webhook -Headers @{''Content-Type''=''application/json''} -Body (($obj|ConvertTo-Json -Compress))|Out-Null }catch{ Log "Webhook hiba: $($_.Exception.Message)" ''WARN'' } } }
+function Engine-Run([string]$engine,[string]$q){ Log "Engine=$engine Query=''$q''" ''INFO''; $urls=@(); if($engine -eq ''ddg-lite''){ $res=Fetch-DDGLite $q; Save-Probe $engine $q $res.Html; $all=Parse-Links-FromHtml $res.Html $res.Base; $urls=$all|?{$_} } elseif($engine -eq ''serper''){ $res=Fetch-Serper $q; Save-Probe $engine $q (($res.Json|ConvertTo-Json -Depth 8)); $urls=$res.Links|?{$_} } else { throw "Ismeretlen engine: $engine" }; $li=foreach($u in $urls){ $u2=Url-Decode $u; if(Is-LinkedIn $u2){ Canonicalize-LinkedIn $u2 } }; $uniq=$li|?{$_}|Select-Object -Unique; if(!$uniq -or $uniq.Count -eq 0){ Log "NINCS LinkedIn találat" ''WARN'' }; foreach($u in $uniq){ Emit-Result $engine $q $u }; Start-Sleep -Milliseconds $DelayMs; [pscustomobject]@{Count=($uniq|Measure-Object).Count} }
+
+$queries=@(); if($Query){$queries+=$Query}; if($QueryFile){ if(Test-Path $QueryFile){ $queries += (Get-Content $QueryFile | ? { $_ -and $_.Trim() -ne '' }) } else { throw "QueryFile nem található: $QueryFile" } }
+if($queries.Count -eq 0){ throw "Nincs Query megadva. Használd a -Query vagy -QueryFile paramétert." }
+if($Out){ Ensure-Dir $Out; if(Test-Path $Out){ Remove-Item $Out -Force } }
+if($Csv){ Ensure-Dir $Csv; if(Test-Path $Csv){ Remove-Item $Csv -Force } }
+Log "Futás indul. Engines=[$($Engines -join ',')] Queries=$($queries.Count) SmokeTest=$SmokeTest" ''INFO''
+$summary=@(); foreach($q in $queries){ foreach($e in $Engines){ try{ $res=Engine-Run $e $q; $summary += [pscustomobject]@{Engine=$e;Query=$q;Found=$res.Count} }catch{ Log "Engine hiba ($e): $($_.Exception.Message)" ''ERROR''; $summary += [pscustomobject]@{Engine=$e;Query=$q;Found=0} } } }
+Log ''Kész.'' ''INFO''
+if($SmokeTest){ Write-Host "`n=== SMOKE TEST ÖSSZEFOGLALÓ ==="; $summary|Sort-Object Engine,Query|Format-Table -AutoSize }
+'@
+
+$diag = @'
+[CmdletBinding()]
+param(
+  [string]$Query='site:linkedin.com PMÁP',
+  [string]$QueryFile,
+  [string]$OutputDir='./output',
+  [string]$Webhook='',
+  [string]$ProbeGlob='',
+  [int]$Retry=1,
+  [int]$DelayMs=300
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference='Stop'
+if(!(Test-Path $OutputDir)){ New-Item -ItemType Directory -Path $OutputDir|Out-Null }
+$ts=Get-Date -Format 'yyyyMMdd_HHmmss'
+$diagDir=Join-Path $OutputDir ("diag_"+$ts); New-Item -ItemType Directory -Path $diagDir|Out-Null
+$log=Join-Path $diagDir 'diagnostics.log'
+function Log($m,$l=''INFO''){ $line="[$(Get-Date -Format o)] [$l] $m"; Add-Content -LiteralPath $log -Value $line -Encoding UTF8; Write-Host $line }
+
+'@ + $common + @'
+
+function Save-Artifact([string]$name,[string]$content,[string]$ext){ $p=Join-Path $diagDir ("$name."+ $ext); Set-Content -LiteralPath $p -Value $content -Encoding UTF8; Log "Artefakt mentve: $p" ''DBG''; $p }
+function Http-Get([string]$url,[hashtable]$hdr,[int]$retry=0){ for($i=0;$i -le $retry;$i++){ try{ return Invoke-WebRequest -Uri $url -Headers $hdr -MaximumRedirection 5 -TimeoutSec 30 }catch{ if($i -lt $retry){ Start-Sleep -Milliseconds ([Math]::Min(4000,($i+1)*600)) } else { throw } } } }
+function Fetch-DDG([string]$q){ $enc=[System.Web.HttpUtility]::UrlEncode($q); $urls=@("https://lite.duckduckgo.com/lite/?q=$enc","https://html.duckduckgo.com/html/?q=$enc"); foreach($u in $urls){ Log "GET $u" ''DBG''; try{$r=Http-Get $u @{''User-Agent''=''Mozilla/5.0 (Windows NT 10.0; Win64; x64) Diag/1.2''} $Retry; if($r.StatusCode -ge 200 -and $r.StatusCode -lt 300){ return [pscustomobject]@{ Url=$u; Html=$r.Content } } }catch{ Log "DDG hiba: $($_.Exception.Message)" ''WARN'' } }; throw "DDG nem elérhető" }
+function Fetch-Serper([string]$q){ $key=$env:SERPER_API_KEY; if(-not $key){ throw "SERPER_API_KEY nincs beállítva" }; $body=@{q=$q;location=''Hungary'';num=10}|ConvertTo-Json -Depth 3; Invoke-RestMethod -Method Post -Uri ''https://google.serper.dev/search'' -Headers @{''X-API-KEY''=$key;''Content-Type''=''application/json''}|Out-Null }
+
+Log "KÖRNYEZET ELLENŐRZÉS"; $env=[ordered]@{Pwsh=$PSVersionTable.PSVersion.ToString();Policy=(Get-ExecutionPolicy -Scope CurrentUser);TLS=[System.Net.ServicePointManager]::SecurityProtocol.ToString()}; Save-Artifact -name env_info -content (($env|ConvertTo-Json -Depth 4)) -ext json|Out-Null
+Log "DDG LITE LETÖLTÉS + ELEMZÉS"
+$qs=@(); if($Query){$qs+=$Query}; if($QueryFile){ if(Test-Path $QueryFile){ $qs += (Get-Content $QueryFile|?{$_ -and $_.Trim() -ne ''}) } }
+if($qs.Count -eq 0){ $qs=@('site:linkedin.com PMÁP') }
+$sum=@(); foreach($q in $qs){ try{ $res=Fetch-DDG $q; $probe=Save-Artifact -name ("ddg_probe_"+([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($q)) -replace '[^A-Za-z0-9]','')) -content $res.Html -ext html; $hrefs=Parse-Links-FromHtml $res.Html ([Uri]$res.Url); $li=($hrefs|%{ Url-Decode $_ }|?{ Is-LinkedIn $_ }|%{ Canonicalize-LinkedIn $_ }|Select-Object -Unique); $sum+=[pscustomobject]@{Query=$q;HrefCount=($hrefs|Measure).Count;LinkedInCanon=($li|Measure).Count;Probe=$probe} }catch{ Log "DDG hiba [$q]: $($_.Exception.Message)" ''ERROR'' } }
+Save-Artifact -name ddg_summary -content (($sum|ConvertTo-Json -Depth 5)) -ext json|Out-Null
+Log 'DIAG KÉSZ.' 'INFO'
+'@
+
+$allPath = Join-Path $base 'linkedin_serp_allinone.ps1'
+$diagPath= Join-Path $base 'linkedin_serp_diagnostics.ps1'
+Backup $allPath; Backup $diagPath
+Set-Content -LiteralPath $allPath -Value $all -Encoding UTF8
+Set-Content -LiteralPath $diagPath -Value $diag -Encoding UTF8
+"✅ Újraírtam: $allPath"; "✅ Újraírtam: $diagPath"
+
+"🚀 Smoke (crawler)…"; pwsh -File $allPath -Query $Query -SmokeTest -VerboseLog
+"🔎 Smoke (diagnostics)…"; pwsh -File $diagPath -Query $Query
+"🎉 Kész."

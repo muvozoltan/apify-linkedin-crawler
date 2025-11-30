@@ -1,0 +1,13 @@
+{
+  "title": "apify-linkedin input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "queriesCsvUrl": {
+      "title": "Queries CSV URL (optional)",
+      "type": "string",
+      "description": "Publikus CSV URL, pl. Google Sheets export",
+      "editor": "textfield"
+    }
+  }
+}

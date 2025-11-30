@@ -1,0 +1,20 @@
+{
+  "ProjectPath": "C:\\Users\\muvoz\\Desktop\\apify-linkedin",
+  "NodeVersion": "v22.20.0",
+  "NpmVersion": "10.9.3",
+  "PackageName": null,
+  "PackageVersion": null,
+  "PackageType": null,
+  "PackageMain": null,
+  "NpmScripts": null,
+  "EntryPointCandidates": "C:\\Users\\muvoz\\Desktop\\apify-linkedin\\node_modules\\@apify\\consts\\cjs\\index.cjs; C:\\Users\\muvoz\\Desktop\\apify-linkedin\\node_modules\\@apify\\datastructures\\cjs\\index.cjs; C:\\Users\\muvoz\\Desktop\\apify-linkedin\\node_modules\\@apify\\input_secrets\\cjs\\index.cjs; C:\\Users\\muvoz\\Desktop\\apify-linkedin\\node_modules\\@apify\\log\\cjs\\index.cjs; C:\\Users\\muvoz\\Desktop\\apify-linkedin\\node_modules\\@apify\\ps-tree\\index.js; C:\\Users\\muvoz\\Desktop\\apify-linkedin\\node_modules\\@apify\\pseudo_url\\cjs\\index.cjs …(+3995 more)",
+  "RunModesFlags": "---; ----; -----; ------; -------; --------; ---------; ----------; -----------; ------------; -------------; -------------- …(+1023 more)",
+  "EnvVariables": "__MINIMATCH_TESTING_PLATFORM__; APIFY_IS_AT_HOME; AWS_LAMBDA_FUNCTION_MEMORY_SIZE; BOOK_LANG; BROWSERSLIST; BROWSERSLIST_CONFIG; BROWSERSLIST_DANGEROUS_EXTEND; BROWSERSLIST_DISABLE_CACHE; BROWSERSLIST_ENV; BROWSERSLIST_IGNORE_OLD_DATA; BROWSERSLIST_ROOT_PATH; BROWSERSLIST_STATS …(+29 more)",
+  "InputsDetected": "__metadata__.json; ../../../../package.json; ../maps/legacy.json; ../package.json; ./data.json; ./db.json …(+62 more)",
+  "OutputsDetected": "__metadata__.json; ../../../../package.json; ../maps/legacy.json; ../package.json; ./data.json; ./db.json …(+69 more)",
+  "OutputNamingHints": "__classPrivateFieldGet(this, _YargsInstance_parseFn, \"f\").call(this, __classPrivateFieldGet(this, _YargsInstance_exitError, \"f\"), argv, __classPrivateFieldGet(this, _YargsInstance_output, \"f\"));; __classPrivateFieldGet(this, _YargsInstance_parseFn, \"f\").call(this, __classPrivateFieldGet(this, _YargsInstance_exitError, \"f\"), parsed, __classPrivateFieldGet(this, _YargsInstance_output, \"f\"));; __classPrivateFieldGet(this, _YargsInstance_parseFn, \"f\")(err, this.parsed.argv, __classPrivateFieldGet(this, _YargsInstance_output, \"f\"));; __classPrivateFieldSet(this, _YargsInstance_hasOutput, false, \"f\");; __classPrivateFieldSet(this, _YargsInstance_hasOutput, true, \"f\");; __classPrivateFieldSet(this, _YargsInstance_output, __classPrivateFieldGet(this, _YargsInstance_output, \"f\") + '\\n', \"f\"); …(+2013 more)",
+  "SearchEngines": "apify, bing, brave, duck, google, playwright, puppeteer",
+  "HowItSearches": "// Maximum size of actor input schema.; engines: apify, bing, brave, duck, google, playwright, puppeteer; INPUT_KEY: \"ACTOR_INPUT_KEY\",; INPUT_KEY: \"APIFY_INPUT_KEY\",; INPUT_SCHEMA_MAX_BYTES: 500 * 1024,; INPUT_SECRETS_PRIVATE_KEY_FILE: \"APIFY_INPUT_SECRETS_PRIVATE_KEY_FILE\", …(+1 more)",
+  "WhatItDoesWithHits": "\t\t\t\t\t\t\t\t\t\t\t// Ignore post-resolution exceptions; \t\t\t\t\t\t\t\t\t? _TransformedKey; \t\t\t\t\t\t\t\t\tlist.push( arg );; \t\t\t\t\t\t\t\tcallbacks.push(acceptCallback);; \t\t\t\t\t\t\t\tcurrentScope.cssRules.push(prevScope);; \t\t\t\t\t\t\t\tdependenciesForCallbacks.push(dependency); …(+11347 more)",
+  "LatestOutputFolder": "C:\\Users\\muvoz\\Desktop\\apify-linkedin\\output"
+}

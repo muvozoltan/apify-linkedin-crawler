@@ -1,0 +1,10 @@
+{
+  "name": "linkedin-post-scraper",
+  "version": "0.1",
+  "buildTag": "latest",
+  "environmentVariables": {},
+  "main": "src/main.js",
+  "defaultDatasetId": "default",
+  "defaultKeyValueStoreId": "default",
+  "defaultRequestQueueId": "default"
+}

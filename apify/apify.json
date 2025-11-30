@@ -1,0 +1,10 @@
+{
+  "name": "apify-linkedin",
+  "version": "0.0",
+  "buildTag": "latest",
+  "env": {
+    "APIFY_DEFAULT_DATASET_ID": "default"
+  },
+  "dockerfile": "./Dockerfile",
+  "input": "./INPUT_SCHEMA.json"
+}
